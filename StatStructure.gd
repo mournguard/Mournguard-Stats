@@ -1,3 +1,4 @@
+@tool
 class_name StatStructure extends Resource
 
 func _init() -> void:
