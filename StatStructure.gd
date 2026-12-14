@@ -17,3 +17,11 @@ func get_stat(definition: Stat) -> Stat:
 		if stat.definition == definition:
 			return stat
 	return null
+
+func bind_limits() -> void:
+	for stat in get_stats():
+		if !stat.limit_definition:
+			continue
+		var limit_stat := get_stat(stat.limit_definition)
+		assert(limit_stat != null, "Stat '%s' requires missing limit stat '%s'." % [stat.key, stat.limit_definition.key])
+		stat.limit = limit_stat

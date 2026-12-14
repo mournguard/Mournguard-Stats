@@ -8,16 +8,16 @@ func _get_configuration_requirements() -> Array[Variant]: return []
 func _ready() -> void:
 	if !structure:
 		push_error("Stats component on '%s' has no StatStructure." % E().name)
+		return
+	structure.bind_limits()
 
 func get_value(definition: Stat) -> Variant:
-	var stat := get_pipe(definition)
-	return stat.value if stat else null
+	return get_pipe(definition).value
 
 func set_base(definition: Stat, value: Variant) -> bool:
-	var stat := get_pipe(definition)
-	if !stat or !(value is float or value is int):
+	if !(value is float or value is int):
 		return false
-	stat.base = value
+	get_pipe(definition).base = value
 	return true
 
 func _clear() -> void:
@@ -26,8 +26,10 @@ func _clear() -> void:
 		c.queue_free()
 
 func get_pipe(definition: Stat) -> Stat:
-	if !structure: return null
-	return structure.get_stat(definition)
+	assert(structure != null, "Stats component on '%s' has no StatStructure." % E().name)
+	var stat := structure.get_stat(definition)
+	assert(stat != null, "Entity '%s' is missing required stat '%s'." % [E().name, definition.key])
+	return stat
 
 func serialize_stat(stat: Stat) -> Dictionary:
 	return {"type": stat.type, "base": stat.base, "source": stat.source}

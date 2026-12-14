@@ -10,7 +10,16 @@ var definition: Stat
 var type: String:
 	get: return String(key)
 var source: String
-var limit: Stat
+var limit: Stat:
+	set(value):
+		if limit == value:
+			return
+		if limit and limit.value_changed.is_connected(_on_limit_value_changed):
+			limit.value_changed.disconnect(_on_limit_value_changed)
+		limit = value
+		if limit:
+			limit.value_changed.connect(_on_limit_value_changed)
+			_on_limit_value_changed(limit.value)
 
 static func Construct(
 	_key: StringName,
