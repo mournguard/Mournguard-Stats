@@ -5,32 +5,33 @@ class_name Stats extends Component
 
 func _get_configuration_requirements() -> Array[Variant]: return []
 
-func _get(property: StringName) -> Variant:
-	var pipe := get_pipe(property)
-	if pipe: return pipe.value
-	else: return null
+func _ready() -> void:
+	if !structure:
+		push_error("Stats component on '%s' has no StatStructure." % E().name)
 
-func _set(property: StringName, value: Variant) -> bool:
-	if !structure: return true
-	if (property in structure and structure[property] is Stat) and (value is float or value is int):
-		structure[property].base = value
-		return true
-	return false
+func get_value(definition: Stat) -> Variant:
+	var stat := get_pipe(definition)
+	return stat.value if stat else null
+
+func set_base(definition: Stat, value: Variant) -> bool:
+	var stat := get_pipe(definition)
+	if !stat or !(value is float or value is int):
+		return false
+	stat.base = value
+	return true
 
 func _clear() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
 
-func get_pipe(property: StringName) -> Stat:
+func get_pipe(definition: Stat) -> Stat:
 	if !structure: return null
-	if (property in structure and structure[property] is Stat):
-		return structure[property]
-	else: return null
+	return structure.get_stat(definition)
 
 func serialize_stat(stat: Stat) -> Dictionary:
 	return {"type": stat.type, "base": stat.base, "source": stat.source}
 
-func deserialize_stat(data: Dictionary) -> Stat:
-	if !structure: return Stat.new(data.type, data.base, data.source)
-	return structure.stats[data.type].new(data.type, data.base, data.source)
+func deserialize_stat(_data: Dictionary) -> Stat:
+	# TODO: Restore a Stat instance from the definition-based format.
+	return null

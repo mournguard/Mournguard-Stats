@@ -1,18 +1,49 @@
 @tool
 class_name Stat extends Pipe
 
-var type: String
+var key: StringName
+var origin: StringName
+var display_name: String
+var default_value: Variant
+var limit_definition: Stat
+var definition: Stat
+var type: String:
+	get: return String(key)
 var source: String
 var limit: Stat
 
-func _init(_type: String, _base: Variant, _source: String, _limit: Stat = null, _min_zero: bool = true) -> void:
-	type = _type
-	base = _base
-	source = _source
-	limit = _limit
-	if limit:
-		limit.value_changed.connect(_on_limit_value_changed)
-	min_zero = _min_zero
+static func Construct(
+	_key: StringName,
+	_origin: StringName,
+	_display_name: String,
+	_default_value: Variant = 0.0,
+	_min_zero: bool = true,
+	_limit_definition: Stat = null
+) -> Stat:
+	var stat := Stat.new()
+	stat.key = _key
+	stat.origin = _origin
+	stat.display_name = _display_name
+	stat.default_value = _default_value
+	stat.limit_definition = _limit_definition
+	stat.definition = stat
+	stat.min_zero = _min_zero
+	stat.base = _default_value
+	stat.flush()
+	return stat
+
+func _init(_definition: Stat = null) -> void:
+	super()
+	if !_definition:
+		return
+	key = _definition.key
+	origin = _definition.origin
+	display_name = _definition.display_name
+	default_value = _definition.default_value
+	limit_definition = _definition.limit_definition
+	definition = _definition.definition if _definition.definition else _definition
+	min_zero = _definition.min_zero
+	base = default_value
 	flush()
 
 func _on_limit_value_changed(new_value: float) -> void:
@@ -31,4 +62,4 @@ func add(coupling: Pipe) -> bool:
 
 func remove(coupling: Pipe) -> bool:
 	if not coupling is Stat: return false
-	return remove(coupling)
+	return super(coupling)
